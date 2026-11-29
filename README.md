@@ -1,6 +1,6 @@
 # n8n-nodes-gmicloud
 
-This is an n8n community node for [GMI Cloud](https://www.gmicloud.ai/). It connects n8n to GMI's OpenAI-compatible inference API so you can list models, run chat completions, and plug GMI Cloud into AI Agent and chain nodes.
+This package connects n8n to [GMI Cloud](https://www.gmicloud.ai/). You can list models, run chat completions, connect GMI Cloud to AI Agent and chain nodes, and run image and video jobs.
 
 [n8n](https://n8n.io/) is a [fair-code licensed](https://docs.n8n.io/n8n-community-license/) workflow automation platform.
 
@@ -9,6 +9,7 @@ This project is independent and is not published by GMI Cloud.
 - [Installation](#installation)
 - [Credentials](#credentials)
 - [GMI Cloud node](#gmi-cloud-node)
+- [GMI Cloud Media](#gmi-cloud-media)
 - [GMI Cloud Chat Model](#gmi-cloud-chat-model)
 - [Compatibility](#compatibility)
 - [Usage](#usage)
@@ -41,7 +42,7 @@ cd ~/.n8n/nodes
 npm install /path/to/n8n-nodes-gmicloud
 ```
 
-Restart n8n after installing. The **GMI Cloud** and **GMI Cloud Chat Model** nodes then appear in the node panel.
+Restart n8n after installing. **GMI Cloud**, **GMI Cloud Media**, and **GMI Cloud Chat Model** then appear in the node panel.
 
 ## Credentials
 
@@ -67,6 +68,29 @@ A regular n8n node with two operations:
 The model dropdown is loaded from the live catalog. You can also set a model ID with an expression.
 
 Chat Completion options: temperature, maximum tokens, and top P.
+
+## GMI Cloud Media
+
+Generate images or videos with GMI Cloud's [request queue API](https://docs.gmicloud.ai/inference-engine/api-reference/video-api-reference). The node uses your existing **GMI Cloud API** credential and connects to `console.gmicloud.ai`. The credential's **Base URL** field configures chat and model listing.
+
+| Operation | What it does |
+| --- | --- |
+| **Submit Job** | Sends a model ID and a JSON payload to start a generation job. Save the returned `request_id` for subsequent lookups. |
+| **Get Job** | Reads an existing request by ID and returns the GMI response, including `status` and any artifacts in `outcome`. |
+
+For example, choose **Submit Job** with model ID `gemini-3.1-flash-image-preview` and enter this **Payload**:
+
+```json
+{
+  "prompt": "A green enamel mug on a light gray studio backdrop",
+  "image_size": "512",
+  "aspect_ratio": "1:1"
+}
+```
+
+Add a **Wait** node, then use **Get Job** with `{{ $json.request_id }}` as **Request ID**. Use an **If** node to fetch the output on `success`, handle `failed` or `cancelled`, and wait before checking again while the job is pending. Set a maximum number of checks. Leave **Retry On Fail** off for **Submit Job** since a repeated submission can create a second billable job.
+
+For model-specific payloads and output fields, see the [Gemini image example](https://docs.gmicloud.ai/model-quickstarts/image/gemini-3-1-flash-image-preview) or the [Kling image-to-video example](https://docs.gmicloud.ai/model-quickstarts/video/kling-3-0-turbo-i2v).
 
 ## GMI Cloud Chat Model
 
