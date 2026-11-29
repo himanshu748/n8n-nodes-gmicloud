@@ -5,7 +5,7 @@ import type {
 	INodeType,
 	INodeTypeDescription,
 } from 'n8n-workflow';
-import { jsonParse, NodeConnectionTypes, NodeOperationError, toPathSegment } from 'n8n-workflow';
+import { jsonParse, NodeConnectionTypes, NodeOperationError } from 'n8n-workflow';
 
 async function prepareSubmitJob(
 	this: IExecuteSingleFunctions,
@@ -40,7 +40,7 @@ async function prepareGetJob(
 			itemIndex: this.getItemIndex(),
 		});
 	}
-	return { ...request, url: `/requests/${toPathSegment(requestId)}` };
+	return { ...request, url: `/requests/${encodeURIComponent(requestId)}` };
 }
 
 export class GmiCloudMedia implements INodeType {
