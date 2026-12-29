@@ -20,29 +20,38 @@ This project is independent and is not published by GMI Cloud.
 
 ## Installation
 
-Once the package is published to npm, install it from n8n:
+### Install from npm
 
-1. Open **Settings → Community Nodes**.
+The [npm release](https://www.npmjs.com/package/n8n-nodes-gmicloud) **0.1.1** includes **GMI Cloud** and **GMI Cloud Chat Model**. For **GMI Cloud Media**, [build from source](#build-from-source) or use a release that includes it.
+
+On self-hosted n8n, sign in as an instance owner or admin:
+
+1. Open **Instance settings → Community nodes**.
 2. Select **Install**.
 3. Enter `n8n-nodes-gmicloud`.
-4. Agree to the risks and install.
+4. Review the community node risks, acknowledge them, and select **Install**.
 
-You can also follow the [community nodes installation guide](https://docs.n8n.io/integrations/community-nodes/installation/).
+A local build can share the version number of an npm release. To check the latest release, run `npm view n8n-nodes-gmicloud version n8n.nodes` and look for `GmiCloudMedia.node.js` if you need media jobs.
 
-Until it is published, install from a local build or a git checkout on a self-hosted n8n instance:
+### Build from source
+
+To install all three nodes from `main`, run these commands as the user that runs n8n on your self-hosted instance:
 
 ```bash
-# From this repository
-npm install
+# From the root of the repository
+npm ci
 npm run build
 
-# In your n8n user folder (often ~/.n8n)
+# Use your n8n user folder if it differs from ~/.n8n
 mkdir -p ~/.n8n/nodes
+archive=$(npm pack --silent --pack-destination ~/.n8n/nodes)
 cd ~/.n8n/nodes
-npm install /path/to/n8n-nodes-gmicloud
+npm install "./$archive"
 ```
 
-Restart n8n after installing. **GMI Cloud**, **GMI Cloud Media**, and **GMI Cloud Chat Model** then appear in the node panel.
+Keep the `.tgz` file for reinstalls. Restart n8n and search for **GMI Cloud** in the node panel.
+
+If n8n runs in a container, build the archive on the host and copy it into the container's `~/.n8n/nodes` directory. Run [the install step](https://docs.n8n.io/integrations/community-nodes/installation-and-management/manual-installation) there using the archive filename, then restart n8n.
 
 ## Credentials
 
@@ -70,6 +79,8 @@ The model dropdown is loaded from the live catalog. You can also set a model ID 
 Chat Completion options: temperature, maximum tokens, and top P.
 
 ## GMI Cloud Media
+
+If you installed `0.1.1` from npm, [build from source](#build-from-source) to use this node.
 
 Generate images or videos with GMI Cloud's [request queue API](https://docs.gmicloud.ai/inference-engine/api-reference/video-api-reference). The node uses your existing **GMI Cloud API** credential and connects to `console.gmicloud.ai`. The credential's **Base URL** field configures chat and model listing.
 
@@ -112,8 +123,7 @@ Captured on 26 Nov 2026 (Asia/Calcutta) against a local n8n 2.49.7 instance with
 ## Compatibility
 
 - Tested against current n8n 2.x (community node API version 1, AI node SDK version 1).
-- Self-hosted n8n is required for unpublished / local installs.
-- n8n Cloud can install the package only after it is published to npm and, for verified listing, submitted through the n8n Creator Portal.
+- Direct npm installs and local builds require self-hosted n8n. On n8n Cloud, only [verified community nodes](https://docs.n8n.io/integrations/community-nodes/installation-and-management) are available.
 
 ## Usage
 
